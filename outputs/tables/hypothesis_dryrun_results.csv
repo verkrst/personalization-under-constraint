@@ -1,0 +1,24 @@
+dry_run,hypothesis,test,statistic,ci_lower,ci_upper,p_value,n_users,underpowered,status
+True,H1a,"GLM hit~k, cluster-robust (ItemKNN, fixedpop)",0.009219194865538996,,,0.0008601050521180168,974,True,underpowered
+True,H1a,"GLM hit~k, cluster-robust (EASE-R, fixedpop)",0.01186578656161921,,,6.388605597611728e-06,974,True,underpowered
+True,H1a,"GLM hit~k, cluster-robust (GRU4Rec, fixedpop)",0.009107659603119222,,,1.202692067295259e-08,974,True,underpowered
+True,H1a,"GLM hit~k, cluster-robust (SASRec, fixedpop)",0.006419619198499315,,,0.0019682459228995146,974,True,underpowered
+True,H1b,"double-diff bootstrap, gap@k1 - gap@k5 (ItemKNN, fixedpop)",0.0,-0.024640657084188913,0.024640657084188913,1.026,974,True,underpowered
+True,H1b,"double-diff bootstrap, gap@k1 - gap@k5 (EASE-R, fixedpop)",-0.048254620123203286,-0.07186858316221766,-0.023613963039014373,0.0,974,True,underpowered
+True,H1b,"double-diff bootstrap, gap@k1 - gap@k5 (GRU4Rec, fixedpop)",-0.07084188911704312,-0.0944558521560575,-0.04620123203285421,0.0,974,True,underpowered
+True,H1b,"double-diff bootstrap, gap@k1 - gap@k5 (SASRec, fixedpop)",-0.14168377823408623,-0.1704312114989733,-0.11396303901437371,0.0,974,True,underpowered
+True,H2,"GLM hit~k*family, cluster-robust (raw)",-0.002897856118534994,,,0.04996052496182174,68925,False,rejected
+True,H2,"GLM hit~k*family, cluster-robust (fixedpop)",-0.0028226090580371313,,,0.23138535403670557,974,True,underpowered
+True,H3,"paired bootstrap, SASRec vs EASE-R @ k=1 (raw)",-0.10700036271309395,-0.11078745012694959,-0.10324120420747189,0.0,68925,False,supported
+True,H3,"paired bootstrap, SASRec vs EASE-R @ k=2 (raw)",0.05745375408052231,0.053172651432716725,0.06177765687341313,0.0,68925,False,supported
+True,H3,"paired bootstrap, SASRec vs ItemKNN @ k=1 (raw)",-0.04161044613710555,-0.045266594124047876,-0.038025027203482054,0.0,68925,False,supported
+True,H3,"paired bootstrap, SASRec vs ItemKNN @ k=2 (raw)",0.16602103735944868,0.16147914399709828,0.17022996010155966,0.0,68925,False,supported
+True,H3,"paired bootstrap, SASRec vs GRU4Rec @ k=1 (raw)",-0.0310917664127675,-0.03424011606819006,-0.027856365614798696,0.0,68925,False,supported
+True,H3,"paired bootstrap, SASRec vs GRU4Rec @ k=2 (raw)",0.07010518679724338,0.06668117519042438,0.07367464635473339,0.0,68925,False,supported
+True,H3,"paired bootstrap, ItemKNN vs GRU4Rec @ k=1 (raw)",0.01051867972433805,0.007341313021400072,0.013812477330431627,0.0,68925,False,supported
+True,H3,"paired bootstrap, ItemKNN vs GRU4Rec @ k=2 (raw)",-0.0959158505622053,-0.09950090678273485,-0.09215814290895902,0.0,68925,False,supported
+True,H4,"walk-outward-from-peak (Popularity, peak_k=1, fixedpop)",,,,,974,True,partial
+True,H4,"walk-outward-from-peak (ItemKNN, peak_k=20->5, fixedpop)",0.03490759753593429,0.011293634496919919,0.060574948665297744,0.005,974,True,underpowered
+True,H4,"walk-outward-from-peak (EASE-R, peak_k=20->10, fixedpop)",0.02566735112936345,0.007186858316221766,0.04620123203285421,0.009,974,True,underpowered
+True,H4,"walk-outward-from-peak (GRU4Rec, peak_k=20->3, fixedpop)",0.033880903490759756,0.01642710472279261,0.052361396303901436,0.0,974,True,underpowered
+True,H4,"walk-outward-from-peak (SASRec, peak_k=5->2, fixedpop)",0.028747433264887063,0.009240246406570842,0.048254620123203286,0.007,974,True,underpowered
