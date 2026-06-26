@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Data
+data/raw/
+data/processed/
+data/external/
+*.csv
+*.zip
+*.pkl
+*.parquet
+
+# Outputs (figures/raw tables are regenerable from the notebooks; result CSVs under
+# outputs/tables/ are tracked so result history survives across re-runs)
+outputs/figures/
+!outputs/tables/*.csv
+*.png
+*.pdf
+
+# System / secrets
+.DS_Store
+.env
+
+# Editor/tool caches
+.virtual_documents/
+anaconda_projects/

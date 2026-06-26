@@ -1,0 +1,21 @@
+{
+  "min_item_interactions": 15,
+  "min_user_interactions": 3,
+  "core_filter_iterations_to_converge": 7,
+  "dedup_consecutive_duplicates": true,
+  "split": "leave_last_2_out",
+  "k_grid": [
+    1,
+    2,
+    3,
+    5,
+    10,
+    15,
+    20,
+    30
+  ],
+  "pad_item_idx": 0,
+  "n_items_excl_pad": 11690,
+  "n_users": 68925,
+  "n_rows_after_filtering": 462179
+}

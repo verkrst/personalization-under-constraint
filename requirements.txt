@@ -1,0 +1,41 @@
+# Core data handling
+pandas
+numpy
+scipy
+scikit-learn
+tqdm
+
+# Notebooks
+jupyter
+ipykernel
+notebook
+
+# Plotting
+matplotlib
+seaborn
+
+# Recommender-system utilities
+implicit
+recbole
+
+# Deep learning for GRU4Rec / SASRec / RecBole
+torch
+torchvision
+torchaudio
+
+# Metrics / utilities
+pyyaml
+tensorboard
+colorlog
+ray
+kmeans-pytorch
+
+# Optional but useful for saving data efficiently
+pyarrow
+fastparquet
+
+# Code quality / reproducibility
+black
+ruff
+pytest
+statsmodels
