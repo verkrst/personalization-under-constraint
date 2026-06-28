@@ -1,0 +1,23 @@
+dry_run,hypothesis,test,statistic,ci_lower,ci_upper,p_value,n_users,underpowered,status
+False,H4-v2,"covariate-adjusted peak (Popularity, v2 tuned)",6.622627866538672,1.0,29.371139287745734,,68925,False,
+False,H1-v2,"GLM rise-then-fall (ItemKNN, v2 tuned)",-0.001852828895069465,,,1.5582367008391292e-32,68925,False,supported
+False,H4-v2,"covariate-adjusted peak (ItemKNN, v2 tuned)",13.974996405527163,12.844433212023365,15.175815818703175,,68925,False,
+False,H1-v2,"GLM rise-then-fall (EASE-R, v2 tuned)",-0.003937870951792051,,,1.225253325459002e-137,68925,False,supported
+False,H4-v2,"covariate-adjusted peak (EASE-R, v2 tuned)",14.216772119476481,13.648232100007387,14.796211184462035,,68925,False,
+False,H1-v2,"GLM rise-then-fall (GRU4Rec, v2 tuned)",-0.0046489887617365295,,,7.954837624002754e-157,68925,False,supported
+False,H4-v2,"covariate-adjusted peak (GRU4Rec, v2 tuned)",13.883918451539895,13.331589155986636,14.380600808305077,,68925,False,
+False,H1-v2,"GLM rise-then-fall (SASRec, v2 tuned)",-0.00526664707155158,,,1.8667457816873404e-183,68925,False,supported
+False,H4-v2,"covariate-adjusted peak (SASRec, v2 tuned)",13.614755785830273,13.183777150837148,14.092215712069187,,68925,False,
+False,H1b-v2,"double-diff bootstrap, gap@k1 - gap@k5 (ItemKNN, v2 tuned)",-0.03970595589338401,-0.04555808371255688,-0.03385507826173926,0.0,19997,False,supported
+False,H1b-v2,"double-diff bootstrap, gap@k1 - gap@k5 (EASE-R, v2 tuned)",-0.10711606741011152,-0.11371830774616191,-0.10066384957743661,0.0,19997,False,supported
+False,H1b-v2,"double-diff bootstrap, gap@k1 - gap@k5 (GRU4Rec, v2 tuned)",-0.12910269873814406,-0.13367005050757613,-0.12406819356236769,0.0,19997,False,supported
+False,H1b-v2,"double-diff bootstrap, gap@k1 - gap@k5 (SASRec, v2 tuned)",-0.1415712356853528,-0.14640821123168477,-0.1364200463402844,0.0,19997,False,supported
+False,H2-v2,"GLM hit~k*family+log_natural_length, cluster-robust (v2 tuned)",-0.0029607524865967877,,,0.03424742775014634,68925,False,rejected
+False,H3-v2,"paired bootstrap, SASRec vs EASE-R @ k=1 (v2 tuned)",-0.0269036392213759,-0.02996517954298151,-0.02374549631241689,0.0,68925,False,supported
+False,H3-v2,"paired bootstrap, SASRec vs EASE-R @ k=2 (v2 tuned)",0.10552532946439365,0.10195586990690361,0.10891089348325474,0.0,68925,False,supported
+False,H3-v2,"paired bootstrap, SASRec vs ItemKNN @ k=1 (v2 tuned)",0.03848627735461249,0.035424616128642235,0.041455809454721305,0.0,68925,False,supported
+False,H3-v2,"paired bootstrap, SASRec vs ItemKNN @ k=2 (v2 tuned)",0.19321484705597872,0.18961661225970255,0.19678442751783337,0.0,68925,False,supported
+False,H3-v2,"paired bootstrap, SASRec vs GRU4Rec @ k=1 (v2 tuned)",0.040720590013299474,0.03874247370330069,0.04271817192600653,0.0,68925,False,supported
+False,H3-v2,"paired bootstrap, SASRec vs GRU4Rec @ k=2 (v2 tuned)",0.09474066013783097,0.09246270100350623,0.09702393906420023,0.0,68925,False,supported
+False,H3-v2,"paired bootstrap, ItemKNN vs GRU4Rec @ k=1 (v2 tuned)",0.002234312658686985,-0.0007834602829162061,0.0054118002659896075,0.124,68925,False,partial
+False,H3-v2,"paired bootstrap, ItemKNN vs GRU4Rec @ k=2 (v2 tuned)",-0.09847418691814773,-0.10187014871236849,-0.09503046789989118,0.0,68925,False,supported
