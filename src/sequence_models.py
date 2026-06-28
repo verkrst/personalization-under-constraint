@@ -34,9 +34,13 @@ available via `device="mps"` for anyone re-running this at a larger scale where 
 
 from __future__ import annotations
 
+import copy
+
 import numpy as np
 import torch
 import torch.nn as nn
+
+from .evaluation import evaluate_at_k
 
 MAX_LEN_DEFAULT = 50
 PAD_ITEM_IDX = 0
@@ -114,6 +118,80 @@ def _train_loop(pairs, batch_size, epochs, seed, device, n_items, net, max_len) 
     return losses
 
 
+def _train_loop_early_stopping(
+    recommender, net, train_seqs, split, batch_size, max_epochs, patience, seed, device, n_items, max_len,
+    val_user_ids=None,
+) -> tuple[list[float], list[float], int]:
+    """Same length-bucketed training as `_train_loop`, but stops once val NDCG@10 (full
+    untruncated context, val target -- the standard, non-eroded tuning condition) hasn't
+    improved for `patience` epochs, and rolls back to the best epoch's weights rather than
+    returning whatever the last epoch happened to produce.
+
+    `recommender` must be the wrapper instance whose `score_batch` reads `net`/`device` off
+    itself (set here before each val eval) -- this lets us reuse `evaluate_at_k` unchanged
+    instead of re-deriving a second scoring path just for the training loop.
+
+    `val_user_ids`: scoring the *full* ~69k-user val population every single epoch costs
+    several times more than the epoch's training step itself (measured empirically), which
+    makes an 80-epoch cap on a 15-config random search impractically slow. Passing a fixed
+    subsample here makes the per-epoch *stopping decision* cheap; callers should still score
+    the returned (best-epoch) model against the full val population afterwards for the actual
+    config-selection metric -- this subsample is a monitoring signal, not the reported number.
+    """
+    optimizer = torch.optim.Adam(net.parameters(), lr=net._lr)
+    criterion = nn.CrossEntropyLoss(ignore_index=PAD_ITEM_IDX)
+    rng = np.random.default_rng(seed)
+
+    pairs = _build_training_pairs(train_seqs, max_len)
+    n = len(pairs)
+    batch_bounds = [(s, min(s + batch_size, n)) for s in range(0, n, batch_size)]
+
+    recommender.net_ = net
+    recommender.device = device
+
+    train_losses, val_ndcgs = [], []
+    best_ndcg, best_epoch, best_state, epochs_since_best = -1.0, -1, None, 0
+
+    for epoch in range(max_epochs):
+        net.train()
+        order = rng.permutation(len(batch_bounds))
+        epoch_loss, n_batches = 0.0, 0
+        for bi in order:
+            start, end = batch_bounds[bi]
+            batch = pairs[start:end]
+            inputs, targets = zip(*batch)
+            width = max(len(s) for s in inputs)
+            input_ids = torch.from_numpy(_right_pad(list(inputs), width)).to(device)
+            target_ids = torch.from_numpy(_right_pad(list(targets), width)).to(device)
+
+            logits = net(input_ids)
+            loss = criterion(logits.reshape(-1, n_items + 1), target_ids.reshape(-1))
+
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            epoch_loss += loss.item()
+            n_batches += 1
+        train_losses.append(epoch_loss / max(n_batches, 1))
+
+        net.eval()
+        val_ndcg = evaluate_at_k(recommender, split, k=None, target="val", K_list=(10,),
+                                  user_ids=val_user_ids)["ndcg@10"]
+        val_ndcgs.append(val_ndcg)
+
+        if val_ndcg > best_ndcg:
+            best_ndcg, best_epoch, epochs_since_best = val_ndcg, epoch, 0
+            best_state = copy.deepcopy(net.state_dict())
+        else:
+            epochs_since_best += 1
+            if epochs_since_best >= patience:
+                break
+
+    net.load_state_dict(best_state)
+    net.eval()
+    return train_losses, val_ndcgs, best_epoch
+
+
 # --------------------------------------------------------------------------------------
 # GRU4Rec
 # --------------------------------------------------------------------------------------
@@ -149,12 +227,16 @@ class GRU4RecRecommender:
         max_len: int = MAX_LEN_DEFAULT,
         seed: int = 0,
         device: str = "cpu",
+        patience: int | None = None,
     ):
         self.embed_dim, self.hidden_dim, self.dropout = embed_dim, hidden_dim, dropout
         self.lr, self.batch_size, self.epochs, self.max_len = lr, batch_size, epochs, max_len
-        self.seed, self.device_pref = seed, device
+        self.seed, self.device_pref, self.patience = seed, device, patience
 
-    def fit(self, train_seqs: dict[int, list[int]], n_items: int) -> None:
+    def fit(self, train_seqs: dict[int, list[int]], n_items: int, split=None, val_user_ids=None) -> None:
+        """patience is None (default): fixed `epochs`-epoch training, unchanged from before.
+        patience is set: early stopping on val NDCG@10 (full context, val target), up to
+        `epochs` as the max-epoch cap -- requires `split` (for the per-epoch val eval)."""
         torch.manual_seed(self.seed)
         self.n_items_ = n_items
         net = _GRU4RecNet(n_items, self.embed_dim, self.hidden_dim, self.dropout, self.lr)
@@ -169,10 +251,17 @@ class GRU4RecRecommender:
         self.device = select_device(smoke_test, prefer=self.device_pref)
         net.to(self.device)
 
-        pairs = _build_training_pairs(train_seqs, self.max_len)
-        self.train_losses_ = _train_loop(
-            pairs, self.batch_size, self.epochs, self.seed, self.device, n_items, net, self.max_len
-        )
+        if self.patience is not None:
+            assert split is not None, "early stopping (patience set) requires the full Split for val evaluation"
+            self.train_losses_, self.val_ndcg_curve_, self.best_epoch_ = _train_loop_early_stopping(
+                self, net, train_seqs, split, self.batch_size, self.epochs, self.patience,
+                self.seed, self.device, n_items, self.max_len, val_user_ids=val_user_ids,
+            )
+        else:
+            pairs = _build_training_pairs(train_seqs, self.max_len)
+            self.train_losses_ = _train_loop(
+                pairs, self.batch_size, self.epochs, self.seed, self.device, n_items, net, self.max_len
+            )
         self.net_ = net
 
     @torch.no_grad()
@@ -242,12 +331,16 @@ class SASRecRecommender:
         max_len: int = MAX_LEN_DEFAULT,
         seed: int = 0,
         device: str = "cpu",
+        patience: int | None = None,
     ):
         self.embed_dim, self.n_heads, self.n_blocks, self.dropout = embed_dim, n_heads, n_blocks, dropout
         self.lr, self.batch_size, self.epochs, self.max_len = lr, batch_size, epochs, max_len
-        self.seed, self.device_pref = seed, device
+        self.seed, self.device_pref, self.patience = seed, device, patience
 
-    def fit(self, train_seqs: dict[int, list[int]], n_items: int) -> None:
+    def fit(self, train_seqs: dict[int, list[int]], n_items: int, split=None, val_user_ids=None) -> None:
+        """patience is None (default): fixed `epochs`-epoch training, unchanged from before.
+        patience is set: early stopping on val NDCG@10 (full context, val target), up to
+        `epochs` as the max-epoch cap -- requires `split` (for the per-epoch val eval)."""
         torch.manual_seed(self.seed)
         self.n_items_ = n_items
         net = _SASRecNet(n_items, self.max_len, self.embed_dim, self.n_heads, self.n_blocks, self.dropout, self.lr)
@@ -262,10 +355,17 @@ class SASRecRecommender:
         self.device = select_device(smoke_test, prefer=self.device_pref)
         net.to(self.device)
 
-        pairs = _build_training_pairs(train_seqs, self.max_len)
-        self.train_losses_ = _train_loop(
-            pairs, self.batch_size, self.epochs, self.seed, self.device, n_items, net, self.max_len
-        )
+        if self.patience is not None:
+            assert split is not None, "early stopping (patience set) requires the full Split for val evaluation"
+            self.train_losses_, self.val_ndcg_curve_, self.best_epoch_ = _train_loop_early_stopping(
+                self, net, train_seqs, split, self.batch_size, self.epochs, self.patience,
+                self.seed, self.device, n_items, self.max_len, val_user_ids=val_user_ids,
+            )
+        else:
+            pairs = _build_training_pairs(train_seqs, self.max_len)
+            self.train_losses_ = _train_loop(
+                pairs, self.batch_size, self.epochs, self.seed, self.device, n_items, net, self.max_len
+            )
         self.net_ = net
 
     @torch.no_grad()

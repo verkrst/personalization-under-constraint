@@ -1,0 +1,2 @@
+embed_dim,lr,dropout,n_epochs_trained,best_epoch,val_ndcg@10,val_recall@10,wall_clock_s,reverify_max_epochs,converged_via_patience
+256,0.0001,0.1,112,106,0.24473887040569725,0.3862894450489663,2118.617560148239,200,True
